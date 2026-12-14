@@ -5007,6 +5007,31 @@ window.NS_SB = {
       /* অর্ডার জমা হয়েছে — বাক্স ঢোকা শেষ হলেই ট্রাক রওনা দেবে,
          তারপর 'অর্ডার পাঠানো হলো' দেখিয়ে সাকসেস স্ক্রিন আসবে */
       coSucceeded = true;
+      /* বাড়তি কপি: একই অর্ডার Google Sheet-এও পাঠানো হয়
+         (Apps Script Web App)। এটা fire-and-forget — Sheet-এ
+         পাঠানো ব্যর্থ হলেও অর্ডার সফলই দেখাবে, ট্রাক অ্যানিমেশন
+         ও সফল স্ক্রিন আগের মতোই চলবে, কাস্টমারকে কোনো এরর
+         দেখানো হবে না। Supabase-এ অর্ডার ব্যর্থ হলে এই অংশে
+         পৌঁছানোই হয় না, তাই Sheet-এও কিছু যায় না। */
+      try {
+        fetch('https://script.google.com/macros/s/AKfycbwb2cL8pOv5_NPej1Uqlcd1mbBU1R5JBm3JsR10xd6fbvysyn9wJFFVYZywF3pWa15Rig/exec', {
+          method: 'POST',
+          mode: 'no-cors',
+          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+          body: JSON.stringify({
+            token: 'RN-7f3k9x2m8q',
+            order_no: orderNo,
+            name: name,
+            phone: digits,
+            address: address,
+            items: coState.items.map(function (d) {
+              return d.name_bn + (d.variant ? ' (' + d.variant + ')' : '') + ' ×' + toBn(d.qty);
+            }).join(', '),
+            total: coState.total,
+            note: note
+          })
+        }).catch(function () { /* Sheet-এর কপি ব্যর্থ হলেও অর্ডার সফলই থাকবে */ });
+      } catch (e) { /* Sheet-এর কপি ব্যর্থ হলেও অর্ডার সফলই থাকবে */ }
       coMaybeLeave();
     }).catch(function (err) {
       /* ব্যর্থ — অ্যানিমেশন থামিয়ে বোতাম আগের 'অর্ডার পাঠাও'
