@@ -2,6 +2,7 @@
 <html lang="bn">
 <head>
 <meta charset="utf-8">
+<meta name="google-site-verification" content="YjmWlXRUJrpecuF6InUW6R5W2FdKGH1tgtzQpX9OL9U" />
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="color-scheme" content="dark">
 <!-- হোম স্ক্রিনে শর্টকাট/ইনস্টল করলে RAIHANOVA লোগো আইকন দেখানোর জন্য
@@ -6122,6 +6123,10 @@ window.NS_SB = {
 
   /* ---------- অর্ডার তালিকা ---------- */
   var STATUS_BN = { 'new': 'জমা হয়েছে', 'confirmed': 'কনফার্ম হয়েছে', 'out_for_delivery': 'ডেলিভারি হচ্ছে', 'delivered': 'ডেলিভারি সম্পন্ন', 'cancelled': 'বাতিল হয়েছে' };
+  /* Google Sheet-এর স্ট্যাটাসের নামগুলো অ্যাডমিনের নাম থেকে একটু
+     আলাদা (যেমন 'জমা হয়েছে'-এর বদলে শুধু 'নতুন') — Sheet-এ
+     আপডেট পাঠানোর সময় এই নামগুলোই ব্যবহার হয় */
+  var SHEET_STATUS_BN = { 'new': 'নতুন', 'confirmed': 'কনফার্ম', 'out_for_delivery': 'ডেলিভারি হচ্ছে', 'delivered': 'ডেলিভারি সম্পন্ন', 'cancelled': 'বাতিল' };
   function fmtTime(iso) {
     try {
       var d = new Date(iso);
@@ -6169,8 +6174,33 @@ window.NS_SB = {
           sel.appendChild(op);
         });
         sel.addEventListener('change', function () {
-          rest('orders?id=eq.' + o.id, { method: 'PATCH', headers: { 'Prefer': 'return=minimal' }, body: JSON.stringify({ status: sel.value }) })
-            .then(loadAdminOrders)
+          var newStatus = sel.value;
+          rest('orders?id=eq.' + o.id, { method: 'PATCH', headers: { 'Prefer': 'return=minimal' }, body: JSON.stringify({ status: newStatus }) })
+            .then(function () {
+              /* ডাটাবেজে অবস্থা বদল সফল — একই খবর Google Sheet-এও
+                 পাঠানো হয় (নতুন অর্ডারের কপির একই Apps Script ঠিকানা),
+                 যাতে Sheet-এ ওই অর্ডারের স্ট্যাটাস আর কালার নিজে নিজে
+                 বদলে যায়। এটা fire-and-forget — Sheet-এ পাঠানো ব্যর্থ
+                 হলেও অ্যাডমিন প্যানেল আগের মতোই চলবে, কোনো এরর
+                 দেখানো হবে না। ডাটাবেজে বদল ব্যর্থ হলে এই অংশে
+                 পৌঁছানোই হয় না, তাই Sheet-এও কিছু যায় না। */
+              try {
+                if (o.order_no) {
+                  fetch('https://script.google.com/macros/s/AKfycbwb2cL8pOv5_NPej1Uqlcd1mbBU1R5JBm3JsR10xd6fbvysyn9wJFFVYZywF3pWa15Rig/exec', {
+                    method: 'POST',
+                    mode: 'no-cors',
+                    headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+                    body: JSON.stringify({
+                      token: 'RN-7f3k9x2m8q',
+                      action: 'update_status',
+                      order_no: o.order_no,
+                      status: SHEET_STATUS_BN[newStatus] || newStatus
+                    })
+                  }).catch(function () { /* Sheet-এ আপডেট ব্যর্থ হলেও অ্যাডমিন ঠিকঠাক চলবে */ });
+                }
+              } catch (e) { /* Sheet-এ আপডেট ব্যর্থ হলেও অ্যাডমিন ঠিকঠাক চলবে */ }
+              loadAdminOrders();
+            })
             .catch(function (err) { sel.value = o.status; alertAdmin('অবস্থা বদলানো যায়নি: ' + err.message); });
         });
         box.querySelector('.a-actions').appendChild(sel);
