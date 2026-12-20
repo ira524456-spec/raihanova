@@ -2158,9 +2158,106 @@ footer p{font-size:13px;line-height:1.7}
   .nav-inline a,.nav-inline a::after,.footer-links a{transition:none}
 }
 
+/* ============================================================
+   ব্যাকগ্রাউন্ড অ্যানিমেশন (19 Dec 2026) — ফাইনাল ৭টা, পুরো পেজে:
+   ১) সোনালি ধুলো ২) সবুজ-সোনালি আলো (aurora)
+   ৩) ঝিলমিল শিরোনাম + তারা ৪) গ্লাস মেনু (☰ থেকে নামে)
+   ৫) গোলাপের পাপড়ি ৬) কাত হয়ে ঘূর্ণায়মান তিন বলয় (hero)
+   ৭) চলমান ফ্রেম
+   বাদ: আলোর রশ্মি, ঢেউ, ধোঁয়া। সব স্তর pointer-events:none —
+   লেখা পড়া বা বাটনে চাপে কোনো বাধা নেই। পণ্য/দাম/অর্ডার/
+   admin/Supabase/SEO অপরিবর্তিত।
+   ============================================================ */
+
+/* aurora যেন সেকশনের ফাঁক দিয়ে দেখা যায় — সেকশনের নিজের
+   কালো ব্যাকগ্রাউন্ড স্বচ্ছ, body-র কালোই থাকে। কার্ড, finder
+   বক্স, সম্পর্কে-র আইভরি ব্যান্ড আর sticky হেডার solid-ই থাকে। */
+.topbar,.hero-band,.showcase,.finder,#collection,.features-sec,
+#how-to-order,#faq,#contact,footer{background:transparent}
+main,footer,.topbar{position:relative;z-index:1}
+header{z-index:96}
+
+/* ২) সবুজ-সোনালি আলো — গভীর সবুজ #14532d ও সোনালি #8a6d2f
+   নরম আভা ধীরে ভেসে বেড়ায়, কনটেন্টের পেছনে */
+.rn-aurora{position:fixed;inset:0;z-index:0;overflow:hidden;pointer-events:none}
+.rn-aurora span{position:absolute;border-radius:50%;will-change:transform}
+.rn-a1{width:72vmax;height:72vmax;left:-24vmax;top:-30vmax;
+  background:radial-gradient(circle,rgba(20,83,45,.50) 0%,rgba(20,83,45,.18) 42%,transparent 68%);
+  animation:rn-drift1 26s ease-in-out infinite alternate}
+.rn-a2{width:64vmax;height:64vmax;right:-22vmax;bottom:-28vmax;
+  background:radial-gradient(circle,rgba(138,109,47,.42) 0%,rgba(138,109,47,.14) 42%,transparent 68%);
+  animation:rn-drift2 32s ease-in-out infinite alternate}
+.rn-a3{width:44vmax;height:44vmax;right:6vmax;top:18vh;
+  background:radial-gradient(circle,rgba(20,83,45,.30) 0%,transparent 65%);
+  animation:rn-drift1 38s ease-in-out infinite alternate-reverse}
+@keyframes rn-drift1{from{transform:translate3d(0,0,0) scale(1)}to{transform:translate3d(9vmax,6vmax,0) scale(1.14)}}
+@keyframes rn-drift2{from{transform:translate3d(0,0,0) scale(1.1)}to{transform:translate3d(-8vmax,-7vmax,0) scale(.96)}}
+
+/* ১) সোনালি ধুলো + ৫) গোলাপের পাপড়ি + ৩) hero-র তারা —
+   একটাই হালকা canvas পুরো পেজের উপর দিয়ে, ছোঁয়া আটকায় না */
+.rn-canvas{position:fixed;inset:0;width:100%;height:100%;z-index:30;pointer-events:none}
+
+/* ৬) বলয় — তিনটা সোনালি বলয় তিন দিকে কাত হয়ে (tilted ellipse),
+   একটা আরেকটাকে কেটে কেটে hero-র পেছনে ধীরে ঘোরে */
+.hero-band{position:relative;overflow:hidden}
+.hero-band .wrap{position:relative;z-index:1}
+.rn-rings{position:absolute;left:50%;top:46%;width:min(620px,115vw);aspect-ratio:1;
+  transform:translate(-50%,-50%);pointer-events:none;opacity:.85}
+.rn-rings svg{width:100%;height:100%;display:block;animation:rn-spin 80s linear infinite}
+@keyframes rn-spin{to{transform:rotate(360deg)}}
+
+/* ৩) ঝিলমিল শিরোনাম — "রাজকীয়" শব্দে সোনালি shine sweep */
+.hero-title .gold{
+  background:linear-gradient(100deg,#B98F3E 0%,#C8A45D 30%,#FFF0CC 48%,#E2C681 58%,#C8A45D 78%,#B98F3E 100%);
+  background-size:220% 100%;background-position:50% 0;
+  -webkit-background-clip:text;background-clip:text;
+  color:transparent;-webkit-text-fill-color:transparent;
+  padding:0 .05em .1em;margin:0 -.05em -.1em;
+  animation:rn-shine 5.5s ease-in-out infinite}
+@keyframes rn-shine{0%{background-position:115% 0}55%,100%{background-position:-115% 0}}
+
+/* ৪) গ্লাস মেনু — ☰ বাটন যেখানে আছে সেখানেই; চাপ দিলে
+   glassmorphism (স্বচ্ছ + blur) প্যানেল বাটনের নিচে নামে,
+   আবার চাপ দিলে বন্ধ। আইটেম আগেরগুলোই। */
+.menu-backdrop{background:rgba(0,0,0,.30)}
+.menu-drawer{top:84px;left:12px;bottom:auto;width:min(330px,calc(100vw - 24px));
+  max-height:calc(100dvh - 110px);overflow-y:auto;overscroll-behavior:contain;
+  background:rgba(18,18,20,.55);-webkit-backdrop-filter:blur(18px) saturate(1.35);backdrop-filter:blur(18px) saturate(1.35);
+  border:1px solid rgba(200,164,93,.35);border-radius:22px;
+  box-shadow:0 24px 60px rgba(0,0,0,.55),inset 0 1px 0 rgba(245,241,232,.08);
+  transform:translateY(-14px) scale(.98);opacity:0;visibility:hidden;pointer-events:none;
+  transition:transform .3s ease,opacity .25s ease,visibility .3s}
+.menu-drawer.open{transform:translateY(0) scale(1);opacity:1;visibility:visible;pointer-events:auto}
+.menu-head{border-bottom-color:rgba(200,164,93,.18)}
+.menu-foot{border-top-color:rgba(200,164,93,.18)}
+.menu-link:hover,.menu-link:active,.menu-link.is-active{background:rgba(200,164,93,.12);border-color:rgba(200,164,93,.25)}
+
+/* ৭) চলমান ফ্রেম — পেজের চারপাশে সোনালি-সবুজ gradient ফ্রেম
+   ধীরে ঘোরে; অর্ডার/ডিটেইল প্যানেল খুললে ফ্রেম তার নিচে থাকে */
+@property --rn-a{syntax:'<angle>';initial-value:0deg;inherits:false}
+.rn-frame{position:fixed;inset:0;z-index:97;pointer-events:none;
+  border:3px solid transparent;
+  background:conic-gradient(from var(--rn-a),#C8A45D,#14532d,#E2C681,#8a6d2f,#14532d,#C8A45D) border-box;
+  -webkit-mask:linear-gradient(#fff 0 0) padding-box,linear-gradient(#fff 0 0);
+  -webkit-mask-composite:xor;mask:linear-gradient(#fff 0 0) padding-box,linear-gradient(#fff 0 0);
+  mask-composite:exclude;animation:rn-frame-spin 14s linear infinite}
+@keyframes rn-frame-spin{to{--rn-a:360deg}}
+@media(max-width:640px){.rn-frame{border-width:2px}}
+
+/* reduced-motion — সব অ্যানিমেশন বন্ধ (canvas-ও JS-এ স্থির থাকে) */
+@media(prefers-reduced-motion:reduce){
+  .rn-aurora span,.rn-rings svg,.hero-title .gold,.rn-frame{animation:none}
+  .menu-drawer{transition:none}
+}
+
 </style>
 </head>
 <body>
+
+<!-- ব্যাকগ্রাউন্ড অ্যানিমেশনের স্তর — সবই সাজসজ্জা, ছোঁয়া আটকায় না -->
+<div class="rn-aurora" aria-hidden="true"><span class="rn-a1"></span><span class="rn-a2"></span><span class="rn-a3"></span></div>
+<canvas class="rn-canvas" id="rnCanvas" aria-hidden="true"></canvas>
+<div class="rn-frame" aria-hidden="true"></div>
 
 <div class="topbar" role="note">
   <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2.5 6.5h12v10h-12z"/><path d="M14.5 10h3.6l3 3.2v3.3h-6.6"/><circle cx="6.8" cy="17.8" r="1.7"/><circle cx="17.3" cy="17.8" r="1.7"/></svg>
@@ -2226,6 +2323,23 @@ footer p{font-size:13px;line-height:1.7}
 <main id="top">
   <!-- HERO — কালো ব্যাকগ্রাউন্ডে সোনালি লোগো, হেডলাইন, বাটন আর trust strip (কোনো প্রোডাক্ট/শোকেস ছবি নেই — শোকেস ছবি শুধু নিচের শোকেস সেকশনে) -->
   <div class="hero-band">
+    <!-- তিনটা কাত-হওয়া সোনালি বলয়, একটা আরেকটাকে কেটে ধীরে ঘোরে -->
+    <div class="rn-rings" aria-hidden="true">
+      <svg viewBox="0 0 600 600" fill="none" aria-hidden="true">
+        <g transform="rotate(-24 300 300)">
+          <ellipse cx="300" cy="300" rx="272" ry="104" stroke="rgba(200,164,93,.55)" stroke-width="1.3"/>
+          <circle cx="572" cy="300" r="4" fill="#E2C681"/>
+        </g>
+        <g transform="rotate(28 300 300)">
+          <ellipse cx="300" cy="300" rx="272" ry="104" stroke="rgba(200,164,93,.40)" stroke-width="1.2"/>
+          <circle cx="28" cy="300" r="3.2" fill="rgba(226,198,129,.85)"/>
+        </g>
+        <g transform="rotate(74 300 300)">
+          <ellipse cx="300" cy="300" rx="254" ry="90" stroke="rgba(200,164,93,.30)" stroke-width="1.1"/>
+          <circle cx="554" cy="300" r="2.6" fill="rgba(226,198,129,.7)"/>
+        </g>
+      </svg>
+    </div>
     <div class="wrap">
       <div class="hero-frame">
         <div class="hero-grid">
@@ -4716,7 +4830,10 @@ window.NS_SB = {
     document.body.classList.add('locked');
   }
   function closeMenu() { closeMenuUI(); }
-  menuOpenBtn.addEventListener('click', openMenu);
+  /* গ্লাস মেনু — ☰ আবার চাপ দিলে বন্ধ হয়ে যায় */
+  menuOpenBtn.addEventListener('click', function () {
+    if (menuDrawer.classList.contains('open')) closeMenu(); else openMenu();
+  });
   document.getElementById('menuClose').addEventListener('click', closeMenu);
   menuBackdrop.addEventListener('click', closeMenu);
   var menuLinks = menuDrawer.querySelectorAll('.menu-link');
@@ -6390,6 +6507,132 @@ window.NS_SB = {
   function stopNewOrderPolling() {
     if (newOrderTimer) { clearInterval(newOrderTimer); newOrderTimer = null; }
   }
+})();
+</script>
+<script>
+/* ব্যাকগ্রাউন্ড অ্যানিমেশন — সোনালি ধুলো (উপরে ওঠে), গোলাপের
+   পাপড়ি (ঝরে), hero-তে তারা ঝিকমিক। একটাই canvas, মোবাইলে
+   কণা কম, DPR সীমিত — হালকা ও মসৃণ। reduced-motion হলে
+   স্থির ছবি, কোনো নড়াচড়া নয়। */
+(function () {
+  var canvas = document.getElementById('rnCanvas');
+  if (!canvas || !canvas.getContext) return;
+  var ctx = canvas.getContext('2d');
+  var reduce = !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
+  var W = 0, H = 0, dust = [], petals = [], stars = [];
+  var heroTop = 0, heroH = 0, raf = null, last = 0;
+  function rand(a, b) { return a + Math.random() * (b - a); }
+  function measureHero() {
+    var hero = document.querySelector('.hero-band');
+    if (hero) {
+      var r = hero.getBoundingClientRect();
+      heroTop = r.top + (window.pageYOffset || 0);
+      heroH = r.height;
+    }
+  }
+  function build() {
+    var mobile = W < 640, i;
+    dust = []; petals = []; stars = [];
+    var nd = mobile ? 30 : 55, np = mobile ? 7 : 11;
+    for (i = 0; i < nd; i++) dust.push({ x: rand(0, W), y: rand(0, H), r: rand(.6, 1.9), s: rand(.10, .34), ph: rand(0, 6.28), a: rand(.25, .75) });
+    for (i = 0; i < np; i++) petals.push({ x: rand(0, W), y: rand(-H, H), s: rand(7, 13), v: rand(.22, .5), ph: rand(0, 6.28), rot: rand(0, 6.28), rs: rand(-.008, .008), gold: Math.random() < .4, a: rand(.32, .55) });
+    for (i = 0; i < 44; i++) stars.push({ xf: Math.random(), yf: Math.random(), r: rand(.6, 1.5), ph: rand(0, 6.28) });
+  }
+  function draw(t, dt) {
+    ctx.clearRect(0, 0, W, H);
+    var i, p, alpha, sy = window.pageYOffset || 0;
+    /* তারা — শুধু hero এলাকার পেছনে ঝিকমিক */
+    if (!reduce && sy < heroTop + heroH) {
+      for (i = 0; i < stars.length; i++) {
+        p = stars[i];
+        var y = heroTop + p.yf * heroH - sy;
+        if (y < -4 || y > H + 4) continue;
+        alpha = .25 + .55 * Math.abs(Math.sin(t * .0011 + p.ph));
+        ctx.beginPath(); ctx.arc(p.xf * W, y, p.r, 0, 6.283);
+        ctx.fillStyle = 'rgba(245,231,196,' + alpha.toFixed(3) + ')'; ctx.fill();
+      }
+    }
+    /* সোনালি ধুলো — ছোট কণা ধীরে উপরে ওঠে */
+    for (i = 0; i < dust.length; i++) {
+      p = dust[i];
+      if (dt) {
+        p.y -= p.s * dt;
+        p.x += Math.sin(t * .0006 + p.ph) * .18 * dt;
+        if (p.y < -4) { p.y = H + 4; p.x = rand(0, W); }
+        if (p.x < -4) p.x = W + 4; else if (p.x > W + 4) p.x = -4;
+      }
+      alpha = p.a * (.65 + .35 * Math.sin(t * .0016 + p.ph));
+      ctx.beginPath(); ctx.arc(p.x, p.y, p.r, 0, 6.283);
+      ctx.fillStyle = 'rgba(226,198,129,' + Math.max(alpha, 0).toFixed(3) + ')'; ctx.fill();
+    }
+    /* গোলাপের পাপড়ি — নরম গোলাপি/সোনালি, ধীরে ঝরে */
+    for (i = 0; i < petals.length; i++) {
+      p = petals[i];
+      if (dt) {
+        p.y += p.v * dt;
+        p.x += Math.sin(t * .0007 + p.ph) * .45 * dt;
+        p.rot += p.rs * dt;
+        if (p.y > H + 24) { p.y = -24; p.x = rand(0, W); }
+        if (p.x < -24) p.x = W + 24; else if (p.x > W + 24) p.x = -24;
+      }
+      ctx.save(); ctx.translate(p.x, p.y); ctx.rotate(p.rot);
+      ctx.beginPath();
+      ctx.moveTo(0, -p.s);
+      ctx.bezierCurveTo(p.s * .72, -p.s * .42, p.s * .55, p.s * .62, 0, p.s);
+      ctx.bezierCurveTo(-p.s * .55, p.s * .62, -p.s * .72, -p.s * .42, 0, -p.s);
+      ctx.closePath();
+      ctx.fillStyle = p.gold ? 'rgba(226,198,129,' + p.a + ')' : 'rgba(244,183,201,' + p.a + ')';
+      ctx.fill(); ctx.restore();
+    }
+  }
+  function loop(t) {
+    var dt = last ? Math.min((t - last) / 16.7, 3) : 1;
+    last = t; draw(t, dt);
+    raf = window.requestAnimationFrame(loop);
+  }
+  function resize() {
+    W = window.innerWidth; H = window.innerHeight;
+    var dpr = Math.min(window.devicePixelRatio || 1, 1.5);
+    canvas.width = Math.round(W * dpr); canvas.height = Math.round(H * dpr);
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    measureHero(); build();
+    if (reduce) draw(0, 0);
+  }
+  resize();
+  window.addEventListener('resize', resize);
+  window.addEventListener('load', measureHero);
+  if (!reduce) raf = window.requestAnimationFrame(loop);
+  document.addEventListener('visibilitychange', function () {
+    if (reduce) return;
+    if (document.hidden) {
+      if (raf) window.cancelAnimationFrame(raf);
+      raf = null; last = 0;
+    } else if (!raf) {
+      raf = window.requestAnimationFrame(loop);
+    }
+  });
+
+  /* গ্লাস মেনু — প্যানেলটা ☰ বাটনের ঠিক নিচে বসে */
+  var btn = document.getElementById('menuOpen');
+  var drawer = document.getElementById('menuDrawer');
+  function placeMenu() {
+    if (!btn || !drawer || !drawer.classList.contains('open')) return;
+    var r = btn.getBoundingClientRect();
+    drawer.style.top = (r.bottom + 10) + 'px';
+    drawer.style.left = Math.max(12, r.left) + 'px';
+  }
+  if (btn) btn.addEventListener('click', placeMenu);
+  window.addEventListener('resize', placeMenu);
+  /* মেনু খোলা থাকতে ঝুড়ি/আমার অর্ডার চাপলে আগে মেনু বন্ধ হয় */
+  ['basketOpen', 'headerMyOrders'].forEach(function (id) {
+    var el = document.getElementById(id);
+    if (el) el.addEventListener('click', function () {
+      if (drawer && drawer.classList.contains('open')) {
+        var c = document.getElementById('menuClose');
+        if (c) c.click();
+      }
+    });
+  });
 })();
 </script>
 </body>
