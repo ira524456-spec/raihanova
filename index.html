@@ -5127,18 +5127,18 @@ window.NS_SB = {
          তারপর 'অর্ডার পাঠানো হলো' দেখিয়ে সাকসেস স্ক্রিন আসবে */
       coSucceeded = true;
       /* বাড়তি কপি: একই অর্ডার Google Sheet-এও পাঠানো হয়
-         (Apps Script Web App)। এটা fire-and-forget — Sheet-এ
-         পাঠানো ব্যর্থ হলেও অর্ডার সফলই দেখাবে, ট্রাক অ্যানিমেশন
-         ও সফল স্ক্রিন আগের মতোই চলবে, কাস্টমারকে কোনো এরর
-         দেখানো হবে না। Supabase-এ অর্ডার ব্যর্থ হলে এই অংশে
-         পৌঁছানোই হয় না, তাই Sheet-এও কিছু যায় না। */
+         (Supabase Edge Function sheet-sync হয়ে; গোপন চাবি
+         সার্ভারেই বসে, এই কোডে নেই)। এটা fire-and-forget —
+         Sheet-এ পাঠানো ব্যর্থ হলেও অর্ডার সফলই দেখাবে, ট্রাক
+         অ্যানিমেশন ও সফল স্ক্রিন আগের মতোই চলবে, কাস্টমারকে
+         কোনো এরর দেখানো হবে না। Supabase-এ অর্ডার ব্যর্থ হলে
+         এই অংশে পৌঁছানোই হয় না, তাই Sheet-এও কিছু যায় না। */
       try {
-        fetch('https://script.google.com/macros/s/AKfycbwb2cL8pOv5_NPej1Uqlcd1mbBU1R5JBm3JsR10xd6fbvysyn9wJFFVYZywF3pWa15Rig/exec', {
+        fetch('https://rmysxialiewppihfdkuj.supabase.co/functions/v1/sheet-sync', {
           method: 'POST',
           mode: 'no-cors',
           headers: { 'Content-Type': 'text/plain;charset=utf-8' },
           body: JSON.stringify({
-            token: 'RN-7f3k9x2m8q',
             order_no: orderNo,
             name: name,
             phone: digits,
@@ -6296,7 +6296,8 @@ window.NS_SB = {
           rest('orders?id=eq.' + o.id, { method: 'PATCH', headers: { 'Prefer': 'return=minimal' }, body: JSON.stringify({ status: newStatus }) })
             .then(function () {
               /* ডাটাবেজে অবস্থা বদল সফল — একই খবর Google Sheet-এও
-                 পাঠানো হয় (নতুন অর্ডারের কপির একই Apps Script ঠিকানা),
+                 পাঠানো হয় (নতুন অর্ডারের কপির একই sheet-sync Edge
+                 Function হয়ে; গোপন চাবি সার্ভারেই বসে, এই কোডে নেই),
                  যাতে Sheet-এ ওই অর্ডারের স্ট্যাটাস আর কালার নিজে নিজে
                  বদলে যায়। এটা fire-and-forget — Sheet-এ পাঠানো ব্যর্থ
                  হলেও অ্যাডমিন প্যানেল আগের মতোই চলবে, কোনো এরর
@@ -6304,12 +6305,11 @@ window.NS_SB = {
                  পৌঁছানোই হয় না, তাই Sheet-এও কিছু যায় না। */
               try {
                 if (o.order_no) {
-                  fetch('https://script.google.com/macros/s/AKfycbwb2cL8pOv5_NPej1Uqlcd1mbBU1R5JBm3JsR10xd6fbvysyn9wJFFVYZywF3pWa15Rig/exec', {
+                  fetch('https://rmysxialiewppihfdkuj.supabase.co/functions/v1/sheet-sync', {
                     method: 'POST',
                     mode: 'no-cors',
                     headers: { 'Content-Type': 'text/plain;charset=utf-8' },
                     body: JSON.stringify({
-                      token: 'RN-7f3k9x2m8q',
                       action: 'update_status',
                       order_no: o.order_no,
                       status: SHEET_STATUS_BN[newStatus] || newStatus
